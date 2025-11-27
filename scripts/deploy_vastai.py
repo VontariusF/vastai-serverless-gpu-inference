@@ -88,8 +88,8 @@ def main():
     parser.add_argument(
         "--model-name",
         type=str,
-        default="gpt2",
-        help="Hugging Face model name (default: gpt2)"
+        default="sgzsh269/fingpt-sentiment_llama2-13b_merged",
+        help="Hugging Face model name (default: sgzsh269/fingpt-sentiment_llama2-13b_merged)"
     )
     parser.add_argument(
         "--hf-token",
@@ -100,8 +100,8 @@ def main():
     parser.add_argument(
         "--gpu-ram",
         type=int,
-        default=8,
-        help="Minimum GPU RAM in GB (default: 8)"
+        default=24,
+        help="Minimum GPU RAM in GB (default: 24 for FinGPT-13B)"
     )
     parser.add_argument(
         "--max-price",

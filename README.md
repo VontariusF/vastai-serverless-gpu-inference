@@ -40,6 +40,14 @@ docker build -t vastai-inference .
 docker run -p 8000:8000 -e MODEL_NAME="gpt2" vastai-inference
 ```
 
+For FinGPT sentiment analysis (requires more GPU memory):
+
+```bash
+docker run --gpus all -p 8000:8000 \
+  -e MODEL_NAME="sgzsh269/fingpt-sentiment_llama2-13b_merged" \
+  vastai-inference
+```
+
 Test the API:
 
 ```bash
@@ -69,17 +77,23 @@ vastai search offers 'reliability > 0.95 num_gpus=1 gpu_ram>=8 disk_space>=20'
 
 4. Create an instance using the provided script:
 ```bash
+# For small models (GPT-2, etc.)
 python scripts/deploy_vastai.py --model-name "gpt2" --gpu-ram 8
+
+# For FinGPT-13B (requires 24GB+ GPU)
+python scripts/deploy_vastai.py --model-name "sgzsh269/fingpt-sentiment_llama2-13b_merged" --gpu-ram 24
 ```
 
 #### Option B: Using Vast.ai Web Interface
 
 1. Go to [Vast.ai Console](https://cloud.vast.ai/)
 2. Click "Create" to create a new instance
-3. Choose a GPU instance (recommend at least 8GB VRAM)
+3. Choose a GPU instance:
+   - For small models (GPT-2): At least 8GB VRAM
+   - For FinGPT-13B: At least 24GB VRAM (RTX 3090, RTX 4090, A5000, etc.)
 4. Set the Docker image to your built image or use the Dockerfile
 5. Set environment variables:
-   - `MODEL_NAME`: Your Hugging Face model (e.g., "gpt2", "stabilityai/stable-diffusion-2-1")
+   - `MODEL_NAME`: Your Hugging Face model (e.g., "sgzsh269/fingpt-sentiment_llama2-13b_merged")
    - `HF_TOKEN`: (Optional) Your Hugging Face token for private models
 6. Set the port mapping: `8000:8000`
 7. Launch the instance
@@ -96,9 +110,19 @@ python scripts/deploy_vastai.py --model-name "gpt2" --gpu-ram 8
 ### Supported Model Types
 
 - Text Generation (GPT, LLaMA, Mistral, etc.)
+- Financial Sentiment Analysis (FinGPT models)
 - Text-to-Image (Stable Diffusion, etc.)
 - Image-to-Text (BLIP, etc.)
 - Embeddings (Sentence Transformers, etc.)
+
+### Recommended GPU Requirements by Model
+
+| Model | GPU VRAM | Example GPUs |
+|-------|----------|--------------|
+| GPT-2 | 4-8 GB | GTX 1080, RTX 2060 |
+| FinGPT-13B | 24+ GB | RTX 3090, RTX 4090, A5000 |
+| LLaMA-7B | 16+ GB | RTX 3080, RTX 4080 |
+| LLaMA-13B | 24+ GB | RTX 3090, RTX 4090, A5000 |
 
 ## API Documentation
 
@@ -163,9 +187,31 @@ Get information about the loaded model and GPU.
 
 See the [examples](./examples) directory for:
 - Text generation with GPT models
-- Image generation with Stable Diffusion
+- Financial sentiment analysis with FinGPT
 - Batch processing scripts
 - Client implementation examples
+
+### FinGPT Sentiment Analysis Example
+
+```python
+import requests
+
+# Example financial news for sentiment analysis
+prompt = """Instruction: What is the sentiment of this news? Please choose an answer from {negative/neutral/positive}.
+Input: Apple Inc. reported record quarterly earnings, exceeding analyst expectations with strong iPhone sales and services revenue growth.
+Answer: """
+
+response = requests.post(
+    "http://localhost:8000/inference",
+    json={
+        "prompt": prompt,
+        "max_length": 20,
+        "temperature": 0.1
+    }
+)
+
+print(response.json()["result"])
+```
 
 ## Troubleshooting
 
