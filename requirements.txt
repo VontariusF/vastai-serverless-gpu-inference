@@ -1,0 +1,24 @@
+# Core dependencies
+torch>=2.0.0
+transformers>=4.30.0
+accelerate>=0.20.0
+
+# API framework
+fastapi>=0.100.0
+uvicorn[standard]>=0.23.0
+pydantic>=2.0.0
+
+# Utilities
+requests>=2.31.0
+python-dotenv>=1.0.0
+
+# Vast.ai CLI (optional, for deployment scripts)
+vastai>=0.1.0
+
+# Additional model support
+sentencepiece>=0.1.99
+protobuf>=3.20.0
+safetensors>=0.3.0
+
+# Image generation support (optional)
+diffusers>=0.18.0
